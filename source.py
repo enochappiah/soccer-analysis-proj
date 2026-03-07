@@ -3,6 +3,9 @@ import anthropic
 import pandas as pd
 import re
 from soccer_analytics import SoccerAnalyticsTool
+import kagglehub
+from kagglehub import KaggleDatasetAdapter
+
 
 
 ai_prompt = """
@@ -67,7 +70,12 @@ CRITICAL RULES:
 
 @st.cache_resource
 def get_tool():
-  df = pd.read_csv("players_data-2024_2025.csv", encoding="utf-8")
+  file_path = "players_data-2024_2025.csv"
+  df = kagglehub.load_dataset(
+  KaggleDatasetAdapter.PANDAS,
+  "hubertsidorowicz/football-players-stats-2024-2025",
+  file_path,)
+  df = pd.read_csv(file_path, encoding="utf-8")
   tool = SoccerAnalyticsTool()
   tool.train(df)
   return tool
